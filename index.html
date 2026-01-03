@@ -1,28 +1,28 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3D 拼圖智能求解器</title>
+    <title>Soma Cube Solver</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <div class="container">
         <div class="sidebar">
-            <h1>🧩 智能拼圖求解器</h1>
+            <h1>🧩 Soma Cube Solver</h1>
             
             <div class="control-section">
-                <div class="section-title">🎯 求解控制</div>
+                <div class="section-title">🎯 Controls</div>
                 <div class="solver-controls">
-                    <button class="control-btn" id="solve-btn" onclick="startSolving()">開始求解</button>
-                    <button class="control-btn" id="stop-btn" onclick="stopSolving()" disabled>停止求解</button>
-                    <button class="control-btn" onclick="clearPuzzle()">清空拼圖</button>
-                    <button class="control-btn" onclick="findAllSolutions()">尋找多解</button>
+                    <button class="control-btn" id="solve-btn" onclick="startSolving()">Start Solver</button>
+                    <button class="control-btn" id="stop-btn" onclick="stopSolving()" disabled>Stop</button>
+                    <button class="control-btn" onclick="clearPuzzle()">Clear</button>
+                    <button class="control-btn" onclick="findAllSolutions()">Find Multiple</button>
                 </div>
                 
                 <div class="speed-control">
-                    <label>動畫速度: <span id="speed-value">正常</span></label>
+                    <label>Speed: <span id="speed-value">Normal</span></label>
                     <input type="range" id="speed-slider" class="speed-slider" 
                            min="50" max="2000" value="500" onchange="updateAnimationSpeed()">
                 </div>
@@ -33,45 +33,44 @@
             </div>
 
             <div class="control-section">
-                <div class="section-title">📋 解答導覽</div>
+                <div class="section-title">📋 Solutions Library</div>
                 <div class="solution-nav">
                     <button class="nav-btn" id="prev-btn" onclick="showPreviousSolution()" disabled>◀</button>
-                    <div class="solution-info" id="solution-info">尚無解答</div>
+                    <div class="solution-info" id="solution-info">No Solutions</div>
                     <button class="nav-btn" id="next-btn" onclick="showNextSolution()" disabled>▶</button>
                 </div>
-                <button class="control-btn" onclick="playAllSolutions()" id="play-all-btn" disabled>🎬 循環播放</button>
+                <button class="control-btn" onclick="playAllSolutions()" id="play-all-btn" disabled>🎬 Auto Play</button>
             </div>
 
             <div class="control-section">
-                <div class="section-title">📊 求解狀態</div>
+                <div class="section-title">📊 Algorithm Status</div>
                 <div class="status-panel">
                     <div class="status-item">
-                        <span>當前狀態:</span>
-                        <span class="status-value" id="solver-status">待命中</span>
+                        <span>Status:</span>
+                        <span class="status-value" id="solver-status">Idle</span>
                     </div>
                     <div class="status-item">
-                        <span>嘗試次數:</span>
+                        <span>Attempts:</span>
                         <span class="status-value" id="attempts-count">0</span>
                     </div>
                     <div class="status-item">
-                        <span>回溯次數:</span>
+                        <span>Backtracks:</span>
                         <span class="status-value" id="backtrack-count">0</span>
                     </div>
                     <div class="status-item">
-                        <span>用時:</span>
+                        <span>Time:</span>
                         <span class="status-value" id="solve-time">0ms</span>
                     </div>
                 </div>
 
                 <div class="piece-status" id="piece-status">
-                    <!-- 方塊狀態將在這裡動態生成 -->
-                </div>
+                    </div>
             </div>
 
             <div class="control-section">
-                <div class="section-title">📝 操作日誌</div>
+                <div class="section-title">📝 Activity Log</div>
                 <div class="log-panel" id="log-panel">
-                    <div class="log-entry log-info">系統已準備就緒</div>
+                    <div class="log-entry log-info">System Ready</div>
                 </div>
             </div>
         </div>
@@ -83,19 +82,19 @@
                 <div class="stats-grid">
                     <div class="stat-item">
                         <div class="stat-value" id="placed-pieces">0</div>
-                        <div class="stat-label">已放置</div>
+                        <div class="stat-label">Placed</div>
                     </div>
                     <div class="stat-item">
                         <div class="stat-value" id="total-pieces">7</div>
-                        <div class="stat-label">總方塊</div>
+                        <div class="stat-label">Total</div>
                     </div>
                     <div class="stat-item">
-                        <div class="stat-value" id="current-piece">無</div>
-                        <div class="stat-label">當前方塊</div>
+                        <div class="stat-value" id="current-piece">None</div>
+                        <div class="stat-label">Current</div>
                     </div>
                     <div class="stat-item">
                         <div class="stat-value" id="solutions-found">0</div>
-                        <div class="stat-label">找到解答</div>
+                        <div class="stat-label">Found</div>
                     </div>
                 </div>
             </div>

@@ -1,157 +1,51 @@
-# 3D Puzzle Solver (Soma Cube)
+# Soma Cube Solver (3D Puzzle Algorithm)
 
-A sophisticated 3D puzzle solver built with Three.js that can intelligently solve Soma cube puzzles with beautiful visualizations and real-time animations.
+#### Description:
 
-## Features
+A sophisticated 3D puzzle solver web application that utilizes **heuristic backtracking algorithms** to solve the classic Soma Cube puzzle. Built with **Three.js** for real-time 3D visualization, this project demonstrates the intersection of algorithmic logic and interactive computer graphics.
 
-### 🧩 **Advanced Solver**
-- **Intelligent Algorithm**: Uses heuristic backtracking with position scoring
-- **Multiple Solutions**: Finds and manages multiple unique solutions
-- **Real-time Progress**: Live statistics and piece placement tracking
-- **Optimization**: Efficient pruning and constraint satisfaction
+## Project Overview
 
-### 🎨 **3D Visualization**
-- **Interactive 3D Scene**: Mouse controls for rotation and zoom
-- **Smooth Animations**: Piece dropping and removal with easing effects
-- **Visual Feedback**: Color-coded pieces with wireframes and transparency
-- **Dynamic UI**: Real-time status updates and progress indicators
+The Soma Cube is a dissection puzzle consisting of seven unique pieces made out of unit cubes. The goal is to assemble these pieces into a 3x3x3 cube. This project solves this NP-complete combinatorial problem in real-time within the browser.
 
-### 🎮 **User Interface**
-- **Solver Controls**: Start, stop, clear, and find multiple solutions
-- **Speed Adjustment**: Configurable animation speed (极快 to 很慢)
-- **Solution Navigation**: Browse through found solutions with prev/next
-- **Activity Log**: Timestamped log with color-coded messages
-- **Statistics Panel**: Live solving metrics and piece status
+Unlike simple brute-force solvers, this application implements an intelligent **Heuristic Backtracking** algorithm. It prioritizes placing pieces in "difficult" spots (corners and edges) first to prune the search tree efficiently, reducing the solve time from potential minutes to milliseconds.
 
-## Quick Start
+## Development Methodology: Specification-Driven Development
 
-### 1. **Simple Setup** (Recommended)
-```bash
-# Just open the HTML file in any modern browser
-open index.html
-```
+This project was built using a modern **Specification-Driven** approach, where I acted as the System Architect, defining the data structures and algorithmic logic, while utilizing AI tools (LLMs) for implementation acceleration.
 
-### 2. **Local Server** (For development)
-```bash
-# Using Python
-python -m http.server 8000
-# Then visit: http://localhost:8000
+### 1. Data Structure Design (Abstraction)
+The core challenge was translating physical shapes into a computable format. I devised a **3D Coordinate System** where each piece is defined by a set of relative `(x, y, z)` vectors.
+* *Example*: The "Blue" piece is mathematically defined as `[[0,0,0], [1,0,0], [1,0,1], [0,1,0]]`.
+* This abstraction allows for efficient rotation matrices and collision detection using `Set` data structures for O(1) lookups.
 
-# Using Node.js
-npx http-server
-# Then visit: http://localhost:8080
-```
+### 2. Algorithmic Logic
+I designed a two-phase solving strategy:
+1.  **Pre-calculation**: Before solving, the system generates all 24 possible 3D rotations for every piece to create a lookup table.
+2.  **Heuristic Search**: A recursive backtracking function explores the state space. I implemented a scoring heuristic that prioritizes placement in corners and adjacent slots to "fail fast" and prune invalid branches early.
 
-### 3. **Live Server** (VS Code)
-```bash
-# Install Live Server extension in VS Code
-# Right-click index.html -> "Open with Live Server"
-```
+### 3. AI-Assisted Implementation
+I utilized AI tools to translate these specific logical requirements into JavaScript and to handle the boilerplate code for the Three.js rendering engine. This allowed me to focus on the high-level logic and user experience design.
 
-## File Structure
+## Key Features
 
-```
-soma-cube-solver/
-├── index.html          # Main HTML file
-├── styles.css          # All CSS styles
-├── script.js           # All JavaScript logic
-└── README.md           # This file
-```
+* **Advanced Solver**: Uses recursive backtracking with pruning to find solutions in real-time.
+* **3D Visualization**: Interactive Three.js scene allowing users to rotate, zoom, and inspect the cube from any angle.
+* **State Management**: Tracks and visualizes the internal state of the algorithm (attempts, backtracks, and current piece trial).
+* **Multiple Solutions**: Capable of finding and archiving multiple distinct solutions to the puzzle.
+* **Responsive UI**: Clean interface with real-time logs and animation speed controls.
 
-## How to Use
+## Technical Stack
 
-1. **Start Solving**: Click "開始求解" to begin the solving process
-2. **Watch Progress**: Monitor the real-time statistics and piece placement
-3. **Control Speed**: Adjust animation speed with the slider
-4. **Find Multiple Solutions**: Click "尋找多解" to discover different solutions
-5. **Navigate Solutions**: Use ◀ ▶ buttons to browse through solutions
-6. **Auto-play**: Click "🎬 循環播放" to automatically cycle through all solutions
+* **Frontend**: HTML5, CSS3 (Glassmorphism design)
+* **Logic**: Vanilla JavaScript (ES6+)
+* **Graphics**: Three.js (WebGL)
+* **Algorithm**: Depth-First Search (DFS) with Heuristics
 
-## Technical Details
+## How to Run
 
-### Architecture
-- **Frontend**: Vanilla JavaScript with Three.js for 3D rendering
-- **Algorithm**: Constraint satisfaction with backtracking and heuristics
-- **Data Structure**: Coordinate-based piece representation with rotations
-- **Performance**: Optimized with position scoring and search pruning
-
-### Solver Algorithm
-1. **Orientation Generation**: Creates all 24 possible rotations for each piece
-2. **Position Scoring**: Prioritizes corners, edges, and adjacent placements
-3. **Backtracking**: Systematically tries piece placements with intelligent pruning
-4. **Duplicate Detection**: Prevents redundant solutions using normalized signatures
-
-### Browser Compatibility
-- ✅ Chrome 60+
-- ✅ Firefox 55+
-- ✅ Safari 12+
-- ✅ Edge 79+
-
-## Development
-
-### Code Organization
-- **`AdvancedSolver`**: Core solving algorithm and logic
-- **Three.js Functions**: 3D scene setup and rendering
-- **UI Functions**: Interface updates and user interactions
-- **Animation Functions**: Smooth piece movements and effects
-
-### Key Functions
-```javascript
-// Solver
-startSolving()           // Begin puzzle solving
-findAllSolutions()       // Find multiple unique solutions
-stopSolving()            // Halt solving process
-
-// Visualization  
-animatePlacePiece()      // Animate piece placement
-animateRemovePiece()     // Animate piece removal
-initThreeJS()            // Initialize 3D scene
-
-// UI Management
-updateStats()            // Update statistics display
-updateSolutionNav()      // Update solution navigation
-addLog()                 // Add timestamped log entry
-```
-
-## Puzzle Pieces
-
-The Soma cube consists of 7 unique pieces made of connected unit cubes:
-
-- **粉 (Pink)**: L-shaped tetromino (4 cubes)
-- **綠 (Green)**: Z-shaped tetromino (4 cubes)  
-- **橘 (Orange)**: T-shaped tetromino (4 cubes)
-- **紅 (Red)**: T-shaped tetromino (4 cubes)
-- **黃 (Yellow)**: V-shaped triomino (3 cubes)
-- **紫 (Purple)**: L-shaped tetromino (4 cubes)
-- **藍 (Blue)**: Z-shaped tetromino (4 cubes)
-
-Total: 27 unit cubes forming a 3×3×3 cube
-
-## Performance Notes
-
-- **Solving Time**: Typically 1-10 seconds depending on piece order
-- **Memory Usage**: Optimized Three.js object management
-- **Animation**: Smooth 60fps rendering with requestAnimationFrame
-- **Responsiveness**: Non-blocking asynchronous solving process
-
-## Troubleshooting
-
-### Common Issues
-1. **Slow Performance**: Try reducing animation speed or clearing browser cache
-2. **No Solutions Found**: The solver has a maximum attempt limit for performance
-3. **Visual Glitches**: Ensure hardware acceleration is enabled in browser
-4. **File Loading Issues**: Use a local server if opening directly doesn't work
-
-### Browser Console
-Enable developer tools (F12) to see detailed logs and performance metrics.
-
-## Credits
-
-- **Three.js**: 3D graphics library
-- **Algorithm**: Custom heuristic backtracking implementation
-- **Design**: Modern glassmorphism UI with gradient backgrounds
-- **Puzzle**: Based on the classic Soma cube puzzle by Piet Hein
-
-## License
-
-MIT License - Feel free to use and modify for educational purposes. 
+1.  Simply open `index.html` in any modern web browser.
+2.  For the best experience (to avoid CORS issues with textures if added later), run a local server:
+    ```bash
+    python -m http.server 8000
+    ```

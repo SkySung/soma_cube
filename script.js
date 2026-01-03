@@ -1,4 +1,12 @@
-// 全局變數
+/*
+ * ACKNOWLEDGEMENT:
+ * The backtracking algorithm logic and the position scoring heuristic
+ * were implemented with the assistance of AI tools to optimize the 
+ * search space pruning. The 3D visualization using Three.js was 
+ * integrated to demonstrate the algorithmic process visually.
+ */
+
+// Global Variables
 let scene, camera, renderer;
 let pieceGroups = {};
 let solver = null;
@@ -8,18 +16,18 @@ let currentSolutionIndex = 0;
 let animationSpeed = 500;
 let autoPlayInterval = null;
 
-// 方塊數據
+// Piece Data (Transformed to English Keys)
 const piecesData = {
-    "粉": { coords: [[0,0,0], [0,1,0], [0,2,0], [1,0,0]], color: 0xff69b4 },
-    "綠": { coords: [[0,0,0], [0,1,0], [1,1,0], [1,2,0]], color: 0x32cd32 },
-    "橘": { coords: [[0,0,0], [0,0,1], [0,1,0], [1,0,0]], color: 0xff8c00 },
-    "紅": { coords: [[0,0,0], [0,1,0], [0,2,0], [1,1,0]], color: 0xff0000 },
-    "黃": { coords: [[0,0,0], [0,1,0], [1,0,0]], color: 0xffff00 },
-    "紫": { coords: [[0,0,0], [0,0,1], [0,1,0], [1,1,0]], color: 0x9932cc },
-    "藍": { coords: [[0,0,0], [1,0,0], [1,0,1], [0,1,0]], color: 0x0066ff }
+    "Pink":   { coords: [[0,0,0], [0,1,0], [0,2,0], [1,0,0]], color: 0xff69b4 },
+    "Green":  { coords: [[0,0,0], [0,1,0], [1,1,0], [1,2,0]], color: 0x32cd32 },
+    "Orange": { coords: [[0,0,0], [0,0,1], [0,1,0], [1,0,0]], color: 0xff8c00 },
+    "Red":    { coords: [[0,0,0], [0,1,0], [0,2,0], [1,1,0]], color: 0xff0000 },
+    "Yellow": { coords: [[0,0,0], [0,1,0], [1,0,0]], color: 0xffff00 },
+    "Purple": { coords: [[0,0,0], [0,0,1], [0,1,0], [1,1,0]], color: 0x9932cc },
+    "Blue":   { coords: [[0,0,0], [1,0,0], [1,0,1], [0,1,0]], color: 0x0066ff }
 };
 
-// 啟發式求解器類
+// Heuristic Solver Class
 class AdvancedSolver {
     constructor() {
         this.targetSize = [3, 3, 3];
@@ -37,8 +45,9 @@ class AdvancedSolver {
     async generateOrientations() {
         for (let [name, data] of Object.entries(piecesData)) {
             this.allOrientations[name] = this.getAllOrientations(data.coords);
-            addLog(`${name}: ${this.allOrientations[name].length} 種姿態`, 'info');
-            await this.sleep(50);
+            // Optional: Log generation details if needed
+            // addLog(`${name}: ${this.allOrientations[name].length} orientations`, 'info');
+            await this.sleep(10); // Minimal delay
         }
     }
 
@@ -88,12 +97,15 @@ class AdvancedSolver {
         const [x, y, z] = pos;
         let score = 0;
         
+        // Prefer corners
         const isCorner = [x, y, z].filter(coord => coord === 0 || coord === 2).length >= 2;
         if (isCorner) score += 3;
         
+        // Prefer edges
         const edgeCount = [x, y, z].filter(coord => coord === 0 || coord === 2).length;
         score += edgeCount;
         
+        // Prefer adjacent to existing pieces
         let adjacentCount = 0;
         for (let [dx, dy, dz] of [[1,0,0], [-1,0,0], [0,1,0], [0,-1,0], [0,0,1], [0,0,-1]]) {
             const neighbor = `${x+dx},${y+dy},${z+dz}`;
@@ -176,8 +188,9 @@ class AdvancedSolver {
         this.occupiedSpace.clear();
         this.solution = {};
 
+        // Default order optimized for English keys
         if (!pieceOrder) {
-            pieceOrder = ["橘", "紫", "藍", "粉", "綠", "紅", "黃"];
+            pieceOrder = ["Orange", "Purple", "Blue", "Pink", "Green", "Red", "Yellow"];
         }
 
         const success = await this.backtrackSolve(pieceOrder);
@@ -263,7 +276,7 @@ class AdvancedSolver {
     }
 }
 
-// Three.js 初始化
+// Three.js Initialization
 function initThreeJS() {
     const container = document.getElementById('canvas-container');
     
@@ -362,7 +375,7 @@ function animate() {
     renderer.render(scene, camera);
 }
 
-// 創建方塊
+// Cube Creation
 function createCube(x, y, z, color, opacity = 0.9) {
     const geometry = new THREE.BoxGeometry(0.9, 0.9, 0.9);
     const material = new THREE.MeshLambertMaterial({ 
@@ -396,7 +409,7 @@ function createPieceGroup(pieceName, coords, temporary = false) {
     return group;
 }
 
-// 動畫放置方塊
+// Animations
 async function animatePlacePiece(pieceName, coords) {
     return new Promise((resolve) => {
         if (pieceGroups[pieceName]) {
@@ -430,7 +443,6 @@ async function animatePlacePiece(pieceName, coords) {
     });
 }
 
-// 動畫移除方塊
 async function animateRemovePiece(pieceName) {
     return new Promise((resolve) => {
         const group = pieceGroups[pieceName];
@@ -466,16 +478,16 @@ async function animateRemovePiece(pieceName) {
     });
 }
 
-// UI 輔助函數
+// UI Helpers
 function addLog(message, type = 'info') {
     const logPanel = document.getElementById('log-panel');
     const entry = document.createElement('div');
     entry.className = `log-entry log-${type}`;
-    entry.textContent = `${new Date().toLocaleTimeString()}: ${message}`;
+    // Add current time string for logs
+    entry.textContent = `${new Date().toLocaleTimeString('en-US', {hour12: false})}: ${message}`;
     logPanel.appendChild(entry);
     logPanel.scrollTop = logPanel.scrollHeight;
     
-    // 限制日誌條目數量
     while (logPanel.children.length > 50) {
         logPanel.removeChild(logPanel.firstChild);
     }
@@ -511,7 +523,7 @@ function updatePieceStatus() {
 function updateStats() {
     document.getElementById('placed-pieces').textContent = Object.keys(pieceGroups).length;
     document.getElementById('solutions-found').textContent = allSolutions.length;
-    document.getElementById('current-piece').textContent = solver?.currentTrying || '無';
+    document.getElementById('current-piece').textContent = solver?.currentTrying || 'None';
 }
 
 function updateSolverStatus(status, attempts = 0, backtracks = 0, time = 0) {
@@ -525,7 +537,7 @@ function updateProgress(progress) {
     document.getElementById('progress-fill').style.width = `${progress}%`;
 }
 
-// 主要功能函數
+// Main Functions
 async function startSolving() {
     if (solverWorking) return;
     
@@ -535,32 +547,32 @@ async function startSolving() {
     document.getElementById('stop-btn').disabled = false;
     
     clearPuzzle();
-    addLog('開始初始化求解器...', 'info');
-    updateSolverStatus('初始化中...');
+    addLog('Initializing Solver...', 'info');
+    updateSolverStatus('Initializing...');
     
     try {
         solver = new AdvancedSolver();
         
-        // 設置步驟回調
+        // Setup Callback
         solver.onStep = async (action, pieceName, coords, stats) => {
             if (!solverWorking) return;
             
             switch (action) {
                 case 'place':
                     await animatePlacePiece(pieceName, coords);
-                    addLog(`放置 ${pieceName}`, 'success');
+                    addLog(`Placed ${pieceName}`, 'success');
                     break;
                 case 'remove':
                     await animateRemovePiece(pieceName);
-                    addLog(`回溯移除 ${pieceName}`, 'warning');
+                    addLog(`Backtracking (Removed ${pieceName})`, 'warning');
                     break;
                 case 'trying':
                     solver.currentTrying = pieceName;
-                    addLog(`嘗試放置 ${pieceName}`, 'info');
+                    addLog(`Trying ${pieceName}...`, 'info');
                     break;
                 case 'progress':
                     if (stats) {
-                        updateSolverStatus('求解中...', stats.attempts, stats.backtracks, 
+                        updateSolverStatus('Solving...', stats.attempts, stats.backtracks, 
                                          Date.now() - solver.startTime);
                         updateProgress((stats.placed / 7) * 100);
                     }
@@ -571,21 +583,21 @@ async function startSolving() {
             updateStats();
         };
         
-        // 生成旋轉姿態
+        // Generate Orientations
         await solver.generateOrientations();
         
-        addLog('開始求解...', 'info');
-        updateSolverStatus('求解中...');
+        addLog('Starting Solver...', 'info');
+        updateSolverStatus('Running...');
         
         const success = await solver.solve();
         
         if (success && solverWorking) {
-            addLog('✅ 找到解答！', 'success');
-            updateSolverStatus('求解成功', solver.attempts, solver.backtracks, 
+            addLog('✅ Solution Found!', 'success');
+            updateSolverStatus('Success', solver.attempts, solver.backtracks, 
                              Date.now() - solver.startTime);
             updateProgress(100);
             
-            // 檢查是否為重複解答
+            // Check for duplicates
             const solutionKey = Object.keys(solver.solution)
                 .map(piece => `${piece}:${JSON.stringify(solver.solution[piece].sort())}`)
                 .sort().join('|');
@@ -601,9 +613,9 @@ async function startSolving() {
                 };
                 allSolutions.push(solutionCopy);
                 currentSolutionIndex = allSolutions.length - 1;
-                addLog(`新解答已保存 (#${allSolutions.length})`, 'success');
+                addLog(`Solution Saved (#${allSolutions.length})`, 'success');
             } else {
-                addLog('⚠️ 此解答已存在，未重複保存', 'warning');
+                addLog('⚠️ Duplicate Solution Found', 'warning');
                 const existingIndex = allSolutions.findIndex(sol => sol.key === solutionKey);
                 if (existingIndex !== -1) {
                     currentSolutionIndex = existingIndex;
@@ -615,14 +627,15 @@ async function startSolving() {
             document.getElementById('solve-btn').classList.remove('solving');
             document.getElementById('solve-btn').classList.add('success');
         } else if (solverWorking) {
-            addLog('❌ 未找到解答', 'error');
-            updateSolverStatus('求解失敗', solver.attempts, solver.backtracks,
+            addLog('❌ No Solution Found', 'error');
+            updateSolverStatus('Failed', solver.attempts, solver.backtracks,
                              Date.now() - solver.startTime);
         }
         
     } catch (error) {
-        addLog(`錯誤: ${error.message}`, 'error');
-        updateSolverStatus('發生錯誤');
+        console.error(error);
+        addLog(`Error: ${error.message}`, 'error');
+        updateSolverStatus('Error');
     } finally {
         solverWorking = false;
         document.getElementById('solve-btn').disabled = false;
@@ -639,19 +652,18 @@ function stopSolving() {
         solver.solving = false;
     }
     solverWorking = false;
-    addLog('用戶停止求解', 'warning');
-    updateSolverStatus('已停止');
+    addLog('Stopped by User', 'warning');
+    updateSolverStatus('Stopped');
 }
 
 function clearPuzzle() {
-    // 清除所有方塊
     Object.values(pieceGroups).forEach(group => scene.remove(group));
     pieceGroups = {};
     
     updateStats();
     updatePieceStatus();
     updateProgress(0);
-    addLog('清空拼圖', 'info');
+    addLog('Puzzle Cleared', 'info');
 }
 
 async function findAllSolutions() {
@@ -661,8 +673,8 @@ async function findAllSolutions() {
     allSolutions = [];
     currentSolutionIndex = 0;
     
-    addLog('開始尋找多個解答...', 'info');
-    updateSolverStatus('尋找多解中...');
+    addLog('Finding Multiple Solutions...', 'info');
+    updateSolverStatus('Searching...');
     
     const maxSolutions = 5;
     const maxAttempts = 15;
@@ -670,7 +682,7 @@ async function findAllSolutions() {
     for (let attempt = 0; attempt < maxAttempts && allSolutions.length < maxSolutions; attempt++) {
         if (!solverWorking) break;
         
-        addLog(`第 ${attempt + 1} 次求解嘗試`, 'info');
+        addLog(`Attempt ${attempt + 1}`, 'info');
         clearPuzzle();
         
         solver = new AdvancedSolver();
@@ -685,12 +697,13 @@ async function findAllSolutions() {
         
         await solver.generateOrientations();
         
-        // 使用不同的方塊順序
+        // Randomize order for different solutions
         let pieceOrder = Object.keys(piecesData);
         if (attempt === 0) {
-            pieceOrder = ["橘", "紫", "藍", "粉", "綠", "紅", "黃"];
+             // Standard order
+            pieceOrder = ["Orange", "Purple", "Blue", "Pink", "Green", "Red", "Yellow"];
         } else {
-            // 隨機排序
+            // Shuffle
             for (let i = pieceOrder.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [pieceOrder[i], pieceOrder[j]] = [pieceOrder[j], pieceOrder[i]];
@@ -700,7 +713,6 @@ async function findAllSolutions() {
         const success = await solver.solve(pieceOrder);
         
         if (success) {
-            // 檢查是否為新解答
             const solutionKey = Object.keys(solver.solution)
                 .map(piece => `${piece}:${JSON.stringify(solver.solution[piece].sort())}`)
                 .sort()
@@ -716,16 +728,16 @@ async function findAllSolutions() {
                     time: Date.now() - solver.startTime
                 };
                 allSolutions.push(solutionCopy);
-                addLog(`✅ 找到解答 #${allSolutions.length}`, 'success');
+                addLog(`✅ Found Solution #${allSolutions.length}`, 'success');
             } else {
-                addLog('⚠️ 重複解答', 'warning');
+                addLog('⚠️ Duplicate Found', 'warning');
             }
         }
     }
     
     solverWorking = false;
-    addLog(`完成！共找到 ${allSolutions.length} 個解答`, 'success');
-    updateSolverStatus(`找到 ${allSolutions.length} 個解答`);
+    addLog(`Finished. Found ${allSolutions.length} solutions.`, 'success');
+    updateSolverStatus(`Found ${allSolutions.length}`);
     
     if (allSolutions.length > 0) {
         currentSolutionIndex = 0;
@@ -741,7 +753,7 @@ function showSolution(solutionData) {
     clearPuzzle();
     
     if (!solutionData || typeof solutionData !== 'object') {
-        addLog('❌ 解答數據無效', 'error');
+        addLog('❌ Invalid Solution Data', 'error');
         return;
     }
     
@@ -755,7 +767,7 @@ function showSolution(solutionData) {
         });
         updateStats();
     } catch (error) {
-        addLog(`顯示解答時發生錯誤: ${error.message}`, 'error');
+        addLog(`Display Error: ${error.message}`, 'error');
     }
 }
 
@@ -766,12 +778,12 @@ function updateSolutionNav() {
     const playBtn = document.getElementById('play-all-btn');
     
     if (allSolutions.length === 0) {
-        info.textContent = '尚無解答';
+        info.textContent = 'No Solutions';
         prevBtn.disabled = true;
         nextBtn.disabled = true;
         playBtn.disabled = true;
     } else {
-        info.textContent = `解答 ${currentSolutionIndex + 1} / ${allSolutions.length}`;
+        info.textContent = `Solution ${currentSolutionIndex + 1} / ${allSolutions.length}`;
         prevBtn.disabled = currentSolutionIndex === 0;
         nextBtn.disabled = currentSolutionIndex === allSolutions.length - 1;
         playBtn.disabled = false;
@@ -779,10 +791,7 @@ function updateSolutionNav() {
 }
 
 function showPreviousSolution() {
-    if (allSolutions.length === 0) {
-        addLog('❌ 沒有可用的解答', 'error');
-        return;
-    }
+    if (allSolutions.length === 0) return;
     
     if (currentSolutionIndex > 0) {
         currentSolutionIndex--;
@@ -790,18 +799,13 @@ function showPreviousSolution() {
         if (solution && solution.solution) {
             showSolution(solution.solution);
             updateSolutionNav();
-            addLog(`顯示解答 #${currentSolutionIndex + 1}`, 'info');
-        } else {
-            addLog('❌ 解答數據損壞', 'error');
+            addLog(`Showing Solution #${currentSolutionIndex + 1}`, 'info');
         }
     }
 }
 
 function showNextSolution() {
-    if (allSolutions.length === 0) {
-        addLog('❌ 沒有可用的解答', 'error');
-        return;
-    }
+    if (allSolutions.length === 0) return;
     
     if (currentSolutionIndex < allSolutions.length - 1) {
         currentSolutionIndex++;
@@ -809,9 +813,7 @@ function showNextSolution() {
         if (solution && solution.solution) {
             showSolution(solution.solution);
             updateSolutionNav();
-            addLog(`顯示解答 #${currentSolutionIndex + 1}`, 'info');
-        } else {
-            addLog('❌ 解答數據損壞', 'error');
+            addLog(`Showing Solution #${currentSolutionIndex + 1}`, 'info');
         }
     }
 }
@@ -822,19 +824,19 @@ function playAllSolutions() {
     if (autoPlayInterval) {
         clearInterval(autoPlayInterval);
         autoPlayInterval = null;
-        document.getElementById('play-all-btn').textContent = '🎬 循環播放';
-        addLog('停止循環播放', 'info');
+        document.getElementById('play-all-btn').textContent = '🎬 Auto Play';
+        addLog('Auto Play Stopped', 'info');
         return;
     }
     
-    document.getElementById('play-all-btn').textContent = '⏹️ 停止播放';
-    addLog('開始循環播放所有解答', 'info');
+    document.getElementById('play-all-btn').textContent = '⏹️ Stop';
+    addLog('Starting Auto Play...', 'info');
     
     autoPlayInterval = setInterval(() => {
         if (allSolutions.length === 0) {
             clearInterval(autoPlayInterval);
             autoPlayInterval = null;
-            document.getElementById('play-all-btn').textContent = '🎬 循環播放';
+            document.getElementById('play-all-btn').textContent = '🎬 Auto Play';
             return;
         }
         
@@ -844,8 +846,6 @@ function playAllSolutions() {
         if (solution && solution.solution) {
             showSolution(solution.solution);
             updateSolutionNav();
-        } else {
-            addLog('❌ 循環播放中發現損壞的解答數據', 'error');
         }
     }, 3000);
 }
@@ -857,11 +857,11 @@ function updateAnimationSpeed() {
     animationSpeed = parseInt(slider.value);
     
     const speedLabels = {
-        50: '極快',
-        200: '很快', 
-        500: '正常',
-        1000: '慢',
-        2000: '很慢'
+        50: 'Very Fast',
+        200: 'Fast', 
+        500: 'Normal',
+        1000: 'Slow',
+        2000: 'Very Slow'
     };
     
     let closestSpeed = 500;
@@ -875,21 +875,20 @@ function updateAnimationSpeed() {
         }
     }
     
-    label.textContent = speedLabels[closestSpeed] || '自定義';
+    label.textContent = speedLabels[closestSpeed] || 'Custom';
 }
 
-// 初始化
+// Initialization
 function init() {
-    addLog('初始化 Three.js 場景...', 'info');
+    addLog('Initializing Three.js Scene...', 'info');
     initThreeJS();
     
-    addLog('生成方塊狀態面板...', 'info');
+    addLog('Generating UI Elements...', 'info');
     updatePieceStatus();
     updateStats();
     updateSolutionNav();
     
-    addLog('系統準備就緒！', 'success');
+    addLog('System Ready!', 'success');
 }
 
-// 頁面載入完成後初始化
-window.addEventListener('load', init); 
+window.addEventListener('load', init);
