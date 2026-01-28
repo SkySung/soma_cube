@@ -1,6 +1,8 @@
 # Soma Cube Solver (3D Puzzle Algorithm)
 
 #### Description:
+![demo](./img/demo.png)
+Video Link: https://www.threads.com/@sky_cosmos__/post/DKFgKe0TXNP?hl=zh-tw
 
 A sophisticated 3D puzzle solver web application that utilizes **heuristic backtracking algorithms** to solve the classic Soma Cube puzzle. Built with **Three.js** for real-time 3D visualization, this project demonstrates the intersection of algorithmic logic and interactive computer graphics.
 
